@@ -1,7 +1,7 @@
 use std::path::{PathBuf, Path};
-use std::process::{Command, Child};
+use std::process::{self, Child};
 use std::os::unix::process::CommandExt;
-use std::io::{stdout, Write};
+use std::io::{stdin, stdout, Write};
 
 use clap::{Parser, Args};
 use nix::{sys::{ptrace, wait}, unistd::Pid};
@@ -88,7 +88,7 @@ fn launch_or_attach(args: &Arguments) -> PidOrChild {
 }
 
 fn exec_binary_and_set_to_traceme(path_to_binary: &Path) -> Child {
-    let mut command = Command::new(path_to_binary);
+    let mut command = process::Command::new(path_to_binary);
 
     // SAFETY: no idea?
     unsafe {
