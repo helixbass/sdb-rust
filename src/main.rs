@@ -1,9 +1,10 @@
 use std::path::{PathBuf, Path};
 use std::process::{Command, Child};
 use std::os::unix::process::CommandExt;
+use std::io::{stdout, Write};
 
 use clap::{Parser, Args};
-use nix::{sys::ptrace, unistd::Pid};
+use nix::{sys::{ptrace, wait}, unistd::Pid};
 
 #[derive(Parser)]
 struct ArgsStruct {
@@ -108,4 +109,59 @@ fn main() {
     let pid = launch_or_attach(&args);
 
     println!("pid: {pid:#?}");
+
+    wait_on_signal(&pid);
+
+    run_instruction_loop(pid);
+}
+
+fn run_instruction_loop(pid: PidOrChild) -> ! {
+    loop {
+        read_and_execute_instruction(&pid);
+    }
+}
+
+fn read_and_execute_instruction(pid: &PidOrChild) {
+    print!("sdb> ");
+    stdout().flush().unwrap();
+
+    let command = Command::parse(&read_line());
+
+    match command {
+        Command::Continue => {
+            resume(pid);
+            wait_on_signal(pid);
+        }
+    }
+}
+
+fn read_line() -> String {
+    let mut str = String::new();
+    stdin().read_line(&mut str).unwrap();
+    str
+}
+
+pub enum Command {
+    Continue,
+}
+
+impl Command {
+    pub fn parse(input: &str) -> Self {
+        let words: Vec<_> = input.split_whitespace().collect();
+        if words.len() != 1 {
+            panic!("Expected single command");
+        }
+        if "continue".starts_with(words[0]) {
+            return Self::Continue;
+        }
+        panic!("Unknown command: {input:?}");
+    }
+}
+
+fn resume(pid: &PidOrChild) {
+    ptrace::cont(pid.pid(), None).unwrap();
+}
+
+fn wait_on_signal(pid: &PidOrChild) {
+    let _ = wait::waitpid(Some(pid.pid()), None).unwrap();
 }
