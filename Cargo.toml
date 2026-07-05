@@ -8,4 +8,9 @@ clap = { version = "4.6.1", features = ["derive"] }
 nix = { version = "0.31.3", features = ["ptrace", "process"] }
 
 [dev-dependencies]
+assert_cmd = "2.2.2"
+cargo_metadata = "0.23.1"
+predicates = "3.1.4"
+regex = "1.12.4"
 rexpect = "0.7.1"
+squalid = { git = "https://github.com/helixbass/squalid", rev = "c079b88" }
