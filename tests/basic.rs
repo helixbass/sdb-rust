@@ -50,6 +50,17 @@ fn test_attach_to_run_endlessly_succeeds() {
     process.exp_string("sdb> ").unwrap();
 }
 
+#[test]
+fn test_attach_to_pid_0_fails() {
+    assert_cmd::Command::cargo_bin("sdb-rust")
+        .unwrap()
+        .arg("-p")
+        .arg("0")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("ESRCH"));
+}
+
 fn kill_on_drop(child: Child) -> KillOnDrop {
     KillOnDrop(child)
 }
