@@ -65,7 +65,7 @@ fn main() {
 
     let pid = launch_or_attach(&args);
 
-    println!("pid: {pid:#?}");
+    // println!("pid: {pid:#?}");
 
     let coordinator = Coordinator::new(pid);
 
