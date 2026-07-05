@@ -1,14 +1,7 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+mod command_runner;
+mod coordinator;
+mod slave;
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+pub use command_runner::CommandRunner;
+pub use coordinator::{Coordinator, CoordinatorRunning, CoordinatorPaused, CoordinatorDone};
+pub use slave::{PidOrChild, exec_binary_and_set_to_traceme, attach_to};
