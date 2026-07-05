@@ -1,4 +1,4 @@
-use nix::{sys::{ptrace, wait}, unistd::Pid};
+use nix::sys::{ptrace, wait::{self, WaitStatus}};
 
 use crate::PidOrChild;
 

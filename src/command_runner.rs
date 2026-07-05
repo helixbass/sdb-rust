@@ -1,26 +1,47 @@
 use std::io::{stdin, stdout, Write};
 
-use crate::{Coordinator, PidOrChild};
+use crate::Coordinator;
 
 pub struct CommandRunner {
-    pub coordinator: Coordinator,
+    coordinator: Option<Coordinator>,
 }
 
 impl CommandRunner {
     pub fn new(coordinator: Coordinator) -> Self {
         Self {
-            coordinator,
+            coordinator: Some(coordinator),
         }
     }
 
-    pub fn run(self) -> ! {
+    pub fn run(mut self) -> ! {
         loop {
             self.read_and_execute_instruction();
         }
     }
 
+    pub fn coordinator(&self) -> &Coordinator {
+        self.coordinator.as_ref().unwrap()
+    }
+
+    pub fn coordinator_mut(&mut self) -> &mut Coordinator {
+        self.coordinator.as_mut().unwrap()
+    }
+
+    fn set_coordinator(&mut self, coordinator: Coordinator) {
+        self.coordinator = Some(coordinator);
+    }
+
+    fn take_coordinator(&mut self) -> Coordinator {
+        self.coordinator.take().unwrap()
+    }
+
+    fn replace_coordinator(&mut self, replacer: impl FnOnce(Coordinator) -> Coordinator) {
+        let coordinator = self.take_coordinator();
+        self.set_coordinator(replacer(coordinator));
+    }
+
     fn read_and_execute_instruction(&mut self) {
-        assert!(matches!(&self.coordinator, Coordinator::Paused(_)));
+        assert!(matches!(self.coordinator(), Coordinator::Paused(_)));
 
         print!("sdb> ");
         stdout().flush().unwrap();
@@ -29,8 +50,9 @@ impl CommandRunner {
 
         match command {
             Command::Continue => {
-                self.coordinator =
-                    self.coordinator.into_paused().resume().into_running().wait_on_child_signal();
+                self.replace_coordinator(|coordinator|
+                    coordinator.into_paused().resume().into_running().wait_on_child_signal()
+                );
             }
         }
     }

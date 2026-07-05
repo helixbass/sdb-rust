@@ -2,7 +2,7 @@ use std::path::Path;
 use std::process::{self, Child};
 use std::os::unix::process::CommandExt;
 
-use nix::{sys::{ptrace, wait}, unistd::Pid};
+use nix::{sys::ptrace, unistd::Pid};
 
 #[derive(Debug)]
 pub enum PidOrChild {
@@ -47,5 +47,5 @@ pub fn exec_binary_and_set_to_traceme(path_to_binary: &Path) -> Child {
 }
 
 pub fn attach_to(pid: Pid) {
-    ptrace::attach(*pid).unwrap();
+    ptrace::attach(pid).unwrap();
 }

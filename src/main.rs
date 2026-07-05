@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use clap::{Parser, Args};
 use nix::unistd::Pid;
 
-use sdb_rust::{Coordinator, CommandRunner, attach_to, exec_binary_and_set_to_traceme};
+use sdb_rust::{Coordinator, CommandRunner, attach_to, exec_binary_and_set_to_traceme, PidOrChild};
 
 #[derive(Parser)]
 struct ArgsStruct {
